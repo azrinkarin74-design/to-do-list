@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #101010; color: white; display: flex; justify-content: center; padding-top: 50px; }
+        .app-container { background: #1a1a1a; width: 400px; padding: 25px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h2 { text-align: center; margin-bottom: 20px; color: #f9004d; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input[type="text"] { flex: 1; padding: 12px; border: none; border-radius: 5px; background: #333; color: white; outline: none; }
+        button.add-btn { padding: 12px 20px; border: none; border-radius: 5px; background: #f9004d; color: white; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        button.add-btn:hover { background: #d00040; }
+        ul { list-style: none; }
+        li { background: #2a2a2a; margin-bottom: 10px; padding: 12px 15px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; transition: 0.3s; }
+        li span { cursor: pointer; flex: 1; }
+        li.completed span { text-decoration: line-through; color: #888; }
+        .delete-btn { background: none; border: none; color: #ff4c4c; cursor: pointer; font-size: 16px; padding: 5px; }
+        .delete-btn:hover { color: #ff0000; }
+        .empty-state { text-align: center; color: #666; font-size: 14px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h2>Task Manager</h2>
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Enter a new task...">
+            <button class="add-btn" id="addTaskBtn">Add</button>
+        </div>
+        <ul id="taskList"></ul>
+        <div id="emptyState" class="empty-state">No tasks pending.</div>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const addTaskBtn = document.getElementById('addTaskBtn');
+        const taskList = document.getElementById('taskList');
+        const emptyState = document.getElementById('emptyState');
+
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        function renderTasks() {
+            taskList.innerHTML = '';
+            
+            if (tasks.length === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+                tasks.forEach((task, index) => {
+                    const li = document.createElement('li');
+                    if (task.completed) li.classList.add('completed');
+
+                    li.innerHTML = `
+                        <span onclick="toggleTask(${index})">${task.text}</span>
+                        <button class="delete-btn" onclick="deleteTask(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    `;
+                    taskList.appendChild(li);
+                });
+            }
+            saveTasks();
+        }
+
+        function addTask() {
+            const text = taskInput.value.trim();
+            if (text !== '') {
+                tasks.push({ text: text, completed: false });
+                taskInput.value = '';
+                renderTasks();
+            }
+        }
+
+        window.toggleTask = function(index) {
+            tasks[index].completed = !tasks[index].completed;
+            renderTasks();
+        }
+
+        window.deleteTask = function(index) {
+            tasks.splice(index, 1);
+            renderTasks();
+        }
+
+        addTaskBtn.addEventListener('click', addTask);
+        
+        taskInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addTask();
+        });
+
+        // Initial render
+        renderTasks();
+    </script>
+</body>
+</html>
